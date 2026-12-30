@@ -1,0 +1,46 @@
+# SymbiYosys proofs for the DMA controller.
+#
+#   sby -f formal/dma.sby               run every task
+#   sby -f formal/dma.sby arbiter       one task
+#
+# Tasks:
+#   arbiter     prove the arbiter's contract G1-G5 on its own (k-induction)
+#   controller  prove the controller against an abstract arbiter that only
+#               satisfies the contract: the assume-guarantee half
+#   full        prove every property on the real design, arbiter included
+#   cover       show that every cover scenario is reachable, with traces
+
+[tasks]
+arbiter
+controller
+full
+cover
+
+[options]
+arbiter:    mode prove
+arbiter:    depth 8
+controller: mode prove
+controller: depth 12
+full:       mode prove
+full:       depth 12
+cover:      mode cover
+cover:      depth 24
+
+[engines]
+smtbmc yices
+
+[script]
+arbiter:    read -formal -sv -I. dma_arbiter.sv
+arbiter:    prep -top dma_arbiter
+controller: read -formal -sv -I. -DARB_ABSTRACT dma8237.sv
+controller: prep -top dma8237
+full:       read -formal -sv -I. dma_arbiter.sv dma8237.sv
+full:       prep -top dma8237
+cover:      read -formal -sv -I. dma_arbiter.sv dma8237.sv
+cover:      prep -top dma8237
+
+[files]
+../rtl/dma_arbiter.sv
+../rtl/dma8237.sv
+./dma_arbiter_props.sv
+./dma8237_props.sv

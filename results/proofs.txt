@@ -1,0 +1,27 @@
+SymbiYosys results for formal/dma.sby
+
+arbiter      DONE (PASS, rc=0)
+             successful proof by k-induction.
+controller   DONE (PASS, rc=0)
+             successful proof by k-induction.
+full         DONE (PASS, rc=0)
+             successful proof by k-induction.
+cover        DONE (PASS, rc=0)
+
+Covers reached (step = clock cycles from reset in the witness trace):
+  step 5 at dma8237: c_request_withdrawn
+  step 6 at dma8237.u_arb: c_rotation_skips_ch0
+  step 7 at dma8237: c_demand_pause
+  step 8 at dma8237: c_block_of_three
+  step 12 at dma8237: c_two_channels
+  step 12 at dma8237: c_rotating_ch3_wins
+
+Mutation check: each planted bug must make a proof fail
+mutant                     task         result     property that failed
+grant_without_hlda         controller   caught     Assert failed in dma8237: a_dack_needs_bus
+count_not_decremented      controller   caught     Assert failed in dma8237: a_count_step
+single_mode_keeps_bus      controller   caught     Assert failed in dma8237: a_single_one_xfer
+mask_ignored               controller   caught     Assert failed in dma8237: assert(p_eligible[g]);
+config_while_busy          controller   caught     Assert failed in dma8237: assert(mode[g] != 2'd3);
+rotation_never_moves       arbiter      caught     Assert failed in dma_arbiter: assert(wait_cnt[gw] + dist(top, gw) <= N - 1);
+fixed_priority_reversed    arbiter      caught     Assert failed in dma_arbiter: a_g4_fixed
